@@ -1,55 +1,109 @@
-# ContractOps AI — Mini Multi-Agent Enterprise Orchestrator
+# ContractOps AI
 
-A clean, file-based multi-agent pipeline built with Python and the Groq API.
-No heavy frameworks — just raw orchestration mechanics you can read and learn from.
+A mini multi-agent enterprise orchestrator that automatically reads vendor invoices, checks vendor trust status, and routes contracts to the right team — built with Python and the Groq API.
 
-## Architecture
+---
 
-```
-main.py
-  └── orchestrator.py          ← pipeline coordinator + business rules
-        ├── agents.py
-        │     ├── Agent 1: IDP Parser   (Groq tool-calling → structured extraction)
-        │     └── Agent 2: Auditor      (Groq tool-calling → ERP lookup)
-        ├── tools.py            ← lookup_vendor_in_erp (reads mock_erp.json)
-        └── state.py            ← EnterpriseWorkflowState (Pydantic)
-```
+## What it does
 
-## Routing Logic
+1. You paste a vendor invoice or contract
+2. Agent 1 extracts the vendor name, amount, due date, and any risky clauses
+3. Agent 2 checks the vendor against your ERP database
+4. The system automatically decides: approve it or escalate it
+5. Results are shown in a clean web UI
 
-| Condition                          | Decision   | Trigger                        |
-|------------------------------------|------------|--------------------------------|
-| Vendor BLACKLISTED in ERP          | HIGH_RISK  | Slack alert → #compliance      |
-| Amount > $10,000                   | HIGH_RISK  | Slack alert → #compliance      |
-| Vendor UNVERIFIED (not in ERP)     | HIGH_RISK  | Slack alert → #compliance      |
-| All clear                          | APPROVED   | Webhook → accounting system    |
+---
 
-## Setup
+## Getting Started
+
+### 1. Clone the repo
 
 ```bash
-# 1. Install dependencies
+git clone https://github.com/your-username/contractops-ai.git
+cd contractops-ai
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv venv
+
+# Windows
+venv\Scripts\activate
+
+# Mac / Linux
+source venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
 pip install -r requirements.txt
+```
 
-# 2. Add your Groq API key (free at console.groq.com)
+### 4. Add your Groq API key
+
+Get a free key at [console.groq.com](https://console.groq.com)
+
+```bash
 cp .env.example .env
-# Edit .env and set GROQ_API_KEY=your_key_here
+```
 
-# 3. Run
+Open `.env` and set:
+
+```
+GROQ_API_KEY=your_key_here
+```
+
+### 5. Run the web UI
+
+```bash
+python app.py
+```
+
+Open [http://localhost:5000](http://localhost:5000) in your browser.
+
+### 6. Or run the terminal version
+
+```bash
 python main.py
 ```
 
+---
+
+## Project Structure
+
+```
+contractops-ai/
+├── app.py            ← Flask web UI
+├── main.py           ← Terminal test runner
+├── orchestrator.py   ← Pipeline coordinator + business rules
+├── agents.py         ← Agent 1 (IDP Parser) + Agent 2 (Auditor)
+├── tools.py          ← ERP lookup tool
+├── state.py          ← Shared workflow state (Pydantic)
+├── mock_erp.json     ← Mock vendor database
+├── requirements.txt
+├── .env.example
+└── .gitignore
+```
+
+---
+
+## Routing Logic
+
+| Condition | Decision | Action |
+|---|---|---|
+| Vendor BLACKLISTED | HIGH_RISK | Slack alert → #compliance |
+| Amount > $10,000 | HIGH_RISK | Slack alert → #compliance |
+| Vendor not in ERP | HIGH_RISK | Slack alert → #compliance |
+| All clear | APPROVED | Webhook → accounting system |
+
+---
+
 ## Test Cases
 
-| Test | Vendor            | Amount   | Expected   | Rule Triggered        |
-|------|-------------------|----------|------------|-----------------------|
-| 1    | ACME Corp         | $4,500   | APPROVED   | Clean path            |
-| 2    | Initech LLC       | $75,000  | HIGH_RISK  | Amount > $10,000      |
-| 3    | Cyberdyne Systems | $2,000   | HIGH_RISK  | Vendor BLACKLISTED    |
-
-## Key Concepts Demonstrated
-
-- Deterministic playbooks: AI handles extraction, code handles routing decisions
-- Context isolation: Agent 2 only receives `vendor_name`, never the full document
-- Tool use: Agent 2 calls a local Python function via Groq's tool-calling API
-- Structured output: Agent 1 enforces a Pydantic schema via tool-calling
-- Human-in-the-loop triggers: High-risk contracts are isolated for manual review
+| Vendor | Amount | Expected | Why |
+|---|---|---|---|
+| ACME Corp | $4,500 | APPROVED | Clean vendor, low amount |
+| Initech LLC | $75,000 | HIGH_RISK | Amount exceeds $10,000 |
+| Cyberdyne Systems | $2,000 | HIGH_RISK | Vendor is blacklisted |
