@@ -1,0 +1,17 @@
+[
+    {
+        "vendor_name": "ACME Corp",
+        "status": "APPROVED",
+        "risk_score": "LOW"
+    },
+    {
+        "vendor_name": "Initech LLC",
+        "status": "PENDING_REVIEW",
+        "risk_score": "MEDIUM"
+    },
+    {
+        "vendor_name": "Cyberdyne Systems",
+        "status": "BLACKLISTED",
+        "risk_score": "HIGH"
+    }
+]
